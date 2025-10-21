@@ -1,0 +1,127 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="RickMortyApp.MainPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RickMortyApp.ViewModels"
+             xmlns:models="clr-namespace:RickMortyApp.Models"
+             x:DataType="vm:CharactersViewModel"
+             Title="{Binding Title}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackLayout Grid.Row="0" 
+                     BackgroundColor="#2E8B57"
+                     Padding="20">
+            <Label Text="Rick and Morty"
+                   FontSize="32"
+                   FontAttributes="Bold"
+                   TextColor="White"
+                   HorizontalOptions="Center" />
+            <Label Text="Explore the multiverse"
+                   FontSize="16"
+                   TextColor="LightGray"
+                   HorizontalOptions="Center" />
+        </StackLayout>
+
+        <!-- Search Section -->
+        <StackLayout Grid.Row="1" 
+                     BackgroundColor="White"
+                     Padding="15,10">
+            <!-- Search Label -->
+            <Label Text="🔍 Digite um personagem para buscar"
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   TextColor="#2E8B57"
+                   HorizontalOptions="Center"
+                   Margin="0,0,0,8" />
+            
+            <!-- Search Bar -->
+            <Frame BackgroundColor="LightGray"
+                   CornerRadius="20"
+                   Padding="0"
+                   Margin="0,0,0,5"
+                   HasShadow="False">
+                <SearchBar Text="{Binding SearchText}"
+                           Placeholder="Ex: Rick Sanchez, Morty Smith..."
+                           SearchCommand="{Binding SearchCharactersCommand}"
+                           BackgroundColor="Transparent"
+                           TextColor="Black"
+                           PlaceholderColor="Gray"
+                           FontSize="16"
+                           HeightRequest="45" />
+            </Frame>
+        </StackLayout>
+
+        <!-- Characters Collection -->
+        <RefreshView Grid.Row="2" 
+                     IsRefreshing="{Binding IsBusy}"
+                     Command="{Binding LoadCharactersCommand}">
+            <CollectionView ItemsSource="{Binding Characters}"
+                            SelectionMode="Single"
+                            SelectionChangedCommand="{Binding CharacterSelectedCommand}"
+                            SelectionChangedCommandParameter="{Binding Source={RelativeSource Self}, Path=SelectedItem}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Character">
+                        <Grid Padding="10" Margin="5">
+                            <Frame BackgroundColor="White"
+                                   CornerRadius="10"
+                                   HasShadow="True"
+                                   Padding="0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="80" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Character Image -->
+                                    <Image Grid.Column="0"
+                                           Source="{Binding Image}"
+                                           Aspect="AspectFill"
+                                           HeightRequest="80"
+                                           WidthRequest="80" />
+
+                                    <!-- Character Info -->
+                                    <StackLayout Grid.Column="1" 
+                                                 Padding="15,10"
+                                                 VerticalOptions="Center">
+                                        <Label Text="{Binding Name}"
+                                               FontSize="18"
+                                               FontAttributes="Bold"
+                                               TextColor="Black" />
+                                        
+                                        <Label Text="{Binding Species}"
+                                               FontSize="14"
+                                               TextColor="Gray" />
+                                        
+                                        <Label Text="{Binding Status}"
+                                               FontSize="12"
+                                               TextColor="DarkGreen">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" 
+                                                             Binding="{Binding Status}" 
+                                                             Value="Dead">
+                                                    <Setter Property="TextColor" Value="Red" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" 
+                                                             Binding="{Binding Status}" 
+                                                             Value="unknown">
+                                                    <Setter Property="TextColor" Value="Orange" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </StackLayout>
+                                </Grid>
+                            </Frame>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>
